@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\AdminController;
-
+use App\Http\Controllers\Auth\OtpController;
 
 
 Route::get('/', [PortfolioController::class, 'home'])->name('home');
@@ -13,10 +13,10 @@ Route::get('/project/{slug}', [PortfolioController::class, 'projectDetail'])->na
 Route::get('/contact', [PortfolioController::class, 'contact'])->name('contact');
 Route::get('/about', [PortfolioController::class, 'about'])->name('about');
 
-Route::get('/otp/verify', [Otpontroller::class, 'showVerifyForm'])->name('auth.otp.verify');
-Route::post('/otp/verify', [OtpController::class, 'verify'])->name('auth.otp.check');
+Route::get('/otp', [OtpController::class, 'index'])->name('auth.otp.verify');
+Route::post('/otp-verify', [OtpController::class, 'verify'])->name('auth.otp.check');
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth'])->group(function () {
     Route::get('/admin', [AdminController::class, 'dashboard'])
         ->name('admin.dashboard');
     Route::prefix('admin/projects')->group(function () {

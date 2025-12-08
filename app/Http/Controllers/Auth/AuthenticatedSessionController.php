@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Mail;   // <-- INI WAJIB
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -17,26 +17,20 @@ class AuthenticatedSessionController extends Controller
         return view('auth.login');
     }
 
-    public function store(LoginRequest $request): RedirectResponse
-    {
-        $request->authenticate();
-        $request->session()->regenerate();
+public function store(LoginRequest $request)
+{
+    $request->authenticate();
+    $user = $request->user();
+    session(['user_pending_login' => $user->user_id]);
+    $otp = rand(100000, 999999);
+    session(['otp' => $otp]);
+    Mail::raw("Kode OTP Anda: $otp", function ($message) use ($user) {
+        $message->to($user->email)
+            ->subject('Kode OTP Login');
+    });
 
-        // 1. Generate OTP
-        $otp = rand(100000, 999999);
-
-        // 2. Simpan OTP dalam session
-        session(['otp' => $otp]);
-
-        // 3. Kirim OTP ke email user
-        Mail::raw("Kode OTP Anda: $otp", function($message) use ($request) {
-            $message->to($request->user()->email)
-                    ->subject('Kode OTP Login');
-        });
-
-        // 4. Redirect ke halaman verifikasi
-        return redirect()->route('auth.otp.verify');
-    }
+    return redirect()->route('auth.otp.verify');
+}
 
     public function destroy(Request $request): RedirectResponse
     {
